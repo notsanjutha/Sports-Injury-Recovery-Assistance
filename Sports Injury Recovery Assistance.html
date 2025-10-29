@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIRA</title>
+<link rel="icon" type="image/png" href="https://i.imgur.com/gTNsGpx.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #111;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-bottom: 1px solid #222;
+            padding: 40px 60px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 300;
+            letter-spacing: -1px;
+            color: #fff;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+
+        .content {
+            padding: 60px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: fadeIn 0.6s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        h2 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+        }
+
+        .user-form, .injury-form {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #222;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #999;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #666;
+            background: #111;
+        }
+
+        input::placeholder {
+            color: #555;
+        }
+
+        button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .sport-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sport-card {
+            background: #1a1a1a;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sport-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .sport-card:hover::before {
+            opacity: 1;
+        }
+
+        .sport-card:hover {
+            border-color: #444;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .sport-card h3 {
+            font-size: 1.3em;
+            font-weight: 400;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sport-card.selected {
+            background: #fff;
+            border-color: #fff;
+        }
+
+        .sport-card.selected h3 {
+            color: #000;
+        }
+
+        .injury-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .injury-item {
+            background: #1a1a1a;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .injury-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #fff;
+            transform: scaleY(0);
+            transition: transform 0.4s;
+        }
+
+        .injury-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .injury-item:hover {
+            border-color: #444;
+            transform: translateX(8px);
+        }
+
+        .injury-item h3 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 400;
+        }
+
+        .injury-item p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .injury-item strong {
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        .recovery-plan {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #222;
+            margin-top: 20px;
+        }
+
+        .recovery-plan h3 {
+            font-size: 1.8em;
+            font-weight: 300;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #222;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #fff;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -8px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .progress-label {
+            text-align: right;
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .phase-timeline {
+            margin-top: 40px;
+        }
+
+        .phase-timeline h3 {
+            font-size: 1.3em;
+            font-weight: 400;
+            color: #fff;
+            margin-bottom: 25px;
+        }
+
+        .phase-item {
+            background: #0a0a0a;
+            border: 1px solid #222;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+            padding-left: 35px;
+        }
+
+        .phase-item::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 25px;
+            width: 8px;
+            height: 8px;
+            background: #444;
+            border-radius: 50%;
+        }
+
+        .phase-item.current {
+            background: #1a1a1a;
+            border-color: #fff;
+        }
+
+        .phase-item.current::before {
+            background: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .phase-item h4 {
+            color: #fff;
+            margin-bottom: 12px;
+            font-weight: 400;
+            font-size: 1.1em;
+        }
+
+        .phase-item p {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .activities {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 15px;
+        }
+
+        .activities li {
+            padding: 8px 0;
+            color: #999;
+            font-size: 0.95em;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .activities li:before {
+            content: "—";
+            color: #666;
+            position: absolute;
+            left: 0;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #aaa;
+        }
+
+        .info-box strong {
+            color: #fff;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #0a0a0a;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #222;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: #333;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 300;
+            color: #fff;
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #222, transparent);
+            margin: 60px 0;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 30px;
+            }
+            
+            header {
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .user-form, .recovery-plan {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+           <img src="https://i.imgur.com/gTNsGpx.png" alt="SIRA Logo" width="195" height="215">
+<h1>Sports Injury Recovery Assistance</h1>
+            <p>App Recovery that brings care!</p>
+        </header>
+
+        <div class="content">
+            <div class="section" id="userSection">
+                <h2>User Profile</h2>
+                <div class="user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userName">Name</label>
+                            <input type="text" id="userName" placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="userAge">Age</label>
+                            <input type="number" id="userAge" min="1" max="120" placeholder="Enter your age">
+                        </div>
+                        <div class="form-group">
+                            <label for="userGender">Gender</label>
+                            <select id="userGender">
+                                <option value="">Select gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="createUser()">Create Profile</button>
+                </div>
+                <div id="userInfo" class="hidden"></div>
+            </div>
+
+            <div class="section-divider hidden" id="divider1"></div>
+
+            <div class="section hidden" id="sportSection">
+                <h2>Select Sport</h2>
+                <div class="sport-grid" id="sportGrid"></div>
+            </div>
+
+            <div class="section-divider hidden" id="divider2"></div>
+
+            <div class="section hidden" id="injurySection">
+                <h2>Common Injuries</h2>
+                <div class="injury-list" id="injuryList"></div>
+            </div>
+
+            <div class="section-divider hidden" id="divider3"></div>
+
+            <div class="section hidden" id="planSection">
+                <h2>Recovery Plan</h2>
+                <div id="recoveryPlanContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sportsData = {
+            golf: {
+                name: "Golf",
+                injuries: [
+                    {id: "golf_back", name: "Low Back Pain / Lumbar Injuries", desc: "Pain or structural issues in lumbar spine from repeated rotation/extension", minDays: 21, maxDays: 90, treatment: "Rest, NSAIDs, physiotherapy for core/hip mobility"},
+                    {id: "golf_wrist", name: "Wrist / Hand Injuries", desc: "Overuse tendonitis, fractures, contusions from poor impact mechanics", minDays: 14, maxDays: 60, treatment: "Rest, splinting/bracing, NSAIDs, physiotherapy"},
+                    {id: "golf_elbow", name: "Elbow Injuries (Golfer's Elbow)", desc: "Overuse tendinopathy of medial epicondyle from swing mechanics", minDays: 21, maxDays: 90, treatment: "Rest, NSAIDs, eccentric strengthening, bracing"},
+                    {id: "golf_shoulder", name: "Shoulder Injuries", desc: "Rotator cuff tendinopathy/tears, impingement from swing forces", minDays: 28, maxDays: 120, treatment: "Rest, physiotherapy (rotator cuff & scapular strengthening)"},
+                    {id: "golf_trauma", name: "Eye/Head/Fracture Injuries", desc: "Rare traumatic injuries from ball/club strikes", minDays: 30, maxDays: 180, treatment: "Immediate medical care; fracture/concussion management"}
+                ]
+            },
+            martial_arts: {
+                name: "Martial Arts",
+                injuries: [
+                    {id: "ma_concussion", name: "Concussions / Head Injuries", desc: "Traumatic brain injury from strikes, throws, or falls", minDays: 14, maxDays: 180, treatment: "Immediate rest, medical evaluation, graded return-to-sport protocol"},
+                    {id: "ma_knee", name: "Knee Injuries (ACL, MCL)", desc: "Sprains, tears from twisting, takedowns, or high kicks", minDays: 42, maxDays: 365, treatment: "Rest, bracing, physiotherapy; surgery for ligament tears"},
+                    {id: "ma_shoulder", name: "Shoulder Injuries", desc: "Dislocations, rotator cuff strains from throws, locks, or falls", minDays: 21, maxDays: 120, treatment: "Rest, physiotherapy, possible surgery if severe"},
+                    {id: "ma_ankle", name: "Ankle Injuries", desc: "Sprains, fractures from kicks or awkward landings", minDays: 14, maxDays: 60, treatment: "Rest, ice, bracing, physiotherapy"},
+                    {id: "ma_face", name: "Facial Injuries", desc: "Cuts, fractures, contusions from strikes/throws", minDays: 7, maxDays: 90, treatment: "Ice, wound care, possible surgical repair"}
+                ]
+            },
+            gymnastics: {
+                name: "Gymnastics",
+                injuries: [
+                    {id: "gym_lower", name: "Lower Limb Injuries", desc: "Sprains, strains, ligament tears, stress injuries", minDays: 21, maxDays: 180, treatment: "Rest, ice, bracing, physiotherapy"},
+                    {id: "gym_overuse", name: "Overuse Injuries", desc: "Chronic stress to joints, tendons, or growth plates", minDays: 30, maxDays: 365, treatment: "Load reduction, physiotherapy, pain management"},
+                    {id: "gym_upper", name: "Upper Extremity Injuries", desc: "Tendonitis, joint sprains, compressive stress injuries", minDays: 21, maxDays: 120, treatment: "Rest, splinting/bracing, physiotherapy"},
+                    {id: "gym_spine", name: "Spinal / Back Injuries", desc: "Lumbar stress injuries, spondylolysis, disc irritation", minDays: 28, maxDays: 180, treatment: "Rest, physiotherapy for core/lumbar stability"},
+                    {id: "gym_head", name: "Concussions / Head Injuries", desc: "Head impact, whiplash, cervical strain from falls", minDays: 14, maxDays: 120, treatment: "Rest, concussion protocol, gradual supervised return"}
+                ]
+            },
+            tennis: {
+                name: "Tennis",
+                injuries: [
+                    {id: "tennis_elbow", name: "Tennis Elbow", desc: "Overuse of wrist extensors", minDays: 90, maxDays: 365, treatment: "Rest, eccentric strengthening, bracing"},
+                    {id: "tennis_shoulder", name: "Shoulder Overuse", desc: "Overuse injury from repetitive overhead motions", minDays: 28, maxDays: 180, treatment: "Conservative rehab, scapular/rotator cuff strengthening"},
+                    {id: "tennis_ankle", name: "Ankle Sprain", desc: "Lateral ligament sprain from quick directional changes", minDays: 14, maxDays: 90, treatment: "Early protected weight-bearing, progressive ROM"},
+                    {id: "tennis_back", name: "Lower Back Pain", desc: "Load from serving and rotation movements", minDays: 14, maxDays: 180, treatment: "Conservative PT, core and hip strength work"},
+                    {id: "tennis_wrist", name: "Wrist Tendonitis", desc: "Wrist overuse injuries from impact forces", minDays: 21, maxDays: 180, treatment: "Immobilization, gradual strengthening"}
+                ]
+            },
+            volleyball: {
+                name: "Volleyball",
+                injuries: [
+                    {id: "vb_ankle", name: "Ankle Sprain", desc: "Landing from blocks/jumps causing lateral ankle sprain", minDays: 14, maxDays: 60, treatment: "Rest, ice, bracing, progressive rehabilitation"},
+                    {id: "vb_knee", name: "Patellar Tendinopathy", desc: "Repetitive jumping causing patellar tendon overload", minDays: 90, maxDays: 365, treatment: "Eccentric and heavy slow resistance loading"},
+                    {id: "vb_shoulder", name: "Shoulder Overuse", desc: "Setting and spiking causing shoulder overuse", minDays: 28, maxDays: 180, treatment: "Rest, physiotherapy, possible surgery for tears"},
+                    {id: "vb_finger", name: "Finger/Hand Injuries", desc: "Jammed fingers, ligament tears from blocking/digging", minDays: 14, maxDays: 60, treatment: "Splinting and hand therapy"},
+                    {id: "vb_acl", name: "Knee Meniscus / ACL", desc: "Meniscus tears or ACL injury from landing/twisting", minDays: 120, maxDays: 365, treatment: "Surgery often required; extensive rehabilitation"}
+                ]
+            },
+            basketball: {
+                name: "Basketball",
+                injuries: [
+                    {id: "bb_ankle", name: "Ankle Sprain", desc: "Lateral ankle sprain from cutting/landing movements", minDays: 14, maxDays: 60, treatment: "Rest, ice, bracing, progressive rehabilitation"},
+                    {id: "bb_acl", name: "ACL Injury / Tear", desc: "ACL tear from non-contact pivoting/landing", minDays: 180, maxDays: 365, treatment: "Surgical ACL reconstruction with extensive rehab"},
+                    {id: "bb_knee", name: "Patellar Tendinopathy", desc: "Repetitive jumping causing patellar tendon overload", minDays: 90, maxDays: 365, treatment: "Eccentric loading, load management"},
+                    {id: "bb_meniscus", name: "Meniscus Tears", desc: "Meniscus tear from twisting or direct trauma", minDays: 60, maxDays: 270, treatment: "Meniscectomy or repair depending on tear type"},
+                    {id: "bb_shoulder", name: "Shoulder Injuries", desc: "Shoulder dislocation or rotator cuff injury", minDays: 21, maxDays: 120, treatment: "Rest, physiotherapy, possible surgery"}
+                ]
+            }
+        };
+
+        let currentUser = null;
+        let selectedSport = null;
+        let recoveryPlan = null;
+
+        function createUser() {
+            const name = document.getElementById('userName').value;
+            const age = parseInt(document.getElementById('userAge').value);
+            const gender = document.getElementById('userGender').value;
+
+            if (!name || !age || !gender) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            currentUser = {name, age, gender};
+            
+            document.getElementById('userInfo').innerHTML = `
+                <div class="info-box">
+                    <strong>Profile Created:</strong> ${name}, ${age} years old, ${gender}
+                </div>
+            `;
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('divider1').classList.remove('hidden');
+            document.getElementById('sportSection').classList.remove('hidden');
+            
+            displaySports();
+        }
+
+        function displaySports() {
+            const grid = document.getElementById('sportGrid');
+            grid.innerHTML = '';
+            
+            Object.keys(sportsData).forEach(sportId => {
+                const sport = sportsData[sportId];
+                const card = document.createElement('div');
+                card.className = 'sport-card';
+                card.innerHTML = `<h3>${sport.name}</h3>`;
+                card.onclick = () => selectSport(sportId);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectSport(sportId) {
+            selectedSport = sportId;
+            document.querySelectorAll('.sport-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.sport-card').classList.add('selected');
+            
+            document.getElementById('divider2').classList.remove('hidden');
+            document.getElementById('injurySection').classList.remove('hidden');
+            displayInjuries();
+        }
+
+        function displayInjuries() {
+            const list = document.getElementById('injuryList');
+            list.innerHTML = '';
+            
+            const sport = sportsData[selectedSport];
+            sport.injuries.forEach(injury => {
+                const item = document.createElement('div');
+                item.className = 'injury-item';
+                item.innerHTML = `
+                    <h3>${injury.name}</h3>
+                    <p><strong>Description:</strong> ${injury.desc}</p>
+                    <p><strong>Recovery Time:</strong> ${injury.minDays}-${injury.maxDays} days</p>
+                    <p><strong>Treatment:</strong> ${injury.treatment}</p>
+                `;
+                item.onclick = () => createRecoveryPlan(injury);
+                list.appendChild(item);
+            });
+        }
+
+        function createRecoveryPlan(injury) {
+            const avgDays = Math.floor((injury.minDays + injury.maxDays) / 2);
+            let multiplier = 1.0;
+            
+            if (currentUser.age > 40) multiplier += 0.2;
+            else if (currentUser.age > 30) multiplier += 0.1;
+            else if (currentUser.age < 18) multiplier += 0.15;
+            
+            const adjustedDays = Math.floor(avgDays * multiplier);
+            const today = new Date();
+            const endDate = new Date(today);
+            endDate.setDate(endDate.getDate() + adjustedDays);
+            
+            recoveryPlan = {
+                injury,
+                startDate: today,
+                endDate,
+                adjustedDays,
+                phases: generatePhases(adjustedDays, today)
+            };
+            
+            document.getElementById('divider3').classList.remove('hidden');
+            document.getElementById('planSection').classList.remove('hidden');
+            displayRecoveryPlan();
+            
+            setTimeout(() => {
+                document.getElementById('planSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function generatePhases(totalDays, startDate) {
+            const phases = [
+                {name: 'Rest', percentage: 0.25, activities: ['Rest', 'Ice/heat therapy', 'Pain management']},
+                {name: 'Mobility', percentage: 0.25, activities: ['Gentle range of motion', 'Light stretching']},
+                {name: 'Strength', percentage: 0.30, activities: ['Strengthening exercises', 'Progressive loading']},
+                {name: 'Sport-Specific', percentage: 0.15, activities: ['Sport-specific drills', 'Technique work']},
+                {name: 'Return to Play', percentage: 0.05, activities: ['Full training', 'Competition preparation']}
+            ];
+            
+            let currentDate = new Date(startDate);
+            return phases.map(phase => {
+                const duration = Math.floor(totalDays * phase.percentage);
+                const endDate = new Date(currentDate);
+                endDate.setDate(endDate.getDate() + duration);
+                
+                const phaseData = {
+                    name: phase.name,
+                    startDate: new Date(currentDate),
+                    endDate: new Date(endDate),
+                    duration,
+                    activities: phase.activities
+                };
+                
+                currentDate = new Date(endDate);
+                return phaseData;
+            });
+        }
+
+        function displayRecoveryPlan() {
+            const content = document.getElementById('recoveryPlanContent');
+            const today = new Date();
+            const daysElapsed = Math.floor((today - recoveryPlan.startDate) / (1000 * 60 * 60 * 24));
+            const progress = Math.min(100, Math.floor((daysElapsed / recoveryPlan.adjustedDays) * 100));
+            
+            let phasesHTML = '';
+            recoveryPlan.phases.forEach(phase => {
+                const isCurrent = today >= phase.startDate && today <= phase.endDate;
+                phasesHTML += `
+                    <div class="phase-item ${isCurrent ? 'current' : ''}">
+                        <h4>${phase.name} Phase${isCurrent ? ' (Current)' : ''}</h4>
+                        <p><strong>Duration:</strong> ${phase.duration} days</p>
+                        <p><strong>Dates:</strong> ${phase.startDate.toLocaleDateString()} - ${phase.endDate.toLocaleDateString()}</p>
+                        <ul class="activities">
+                            ${phase.activities.map(a => `<li>${a}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            });
+            
+            content.innerHTML = `
+                <div class="recovery-plan">
+                    <h3>${recoveryPlan.injury.name}</h3>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value">${recoveryPlan.adjustedDays}</div>
+                            <div class="stat-label">Total Days</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${daysElapsed}</div>
+                            <div class="stat-label">Days Elapsed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${progress}%</div>
+                            <div class="stat-label">Progress</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="progress-label">${progress}% Complete</div>
+                    
+                    <div class="info-box">
+                        <strong>Expected Completion:</strong> ${recoveryPlan.endDate.toLocaleDateString()}
+                    </div>
+                    
+                    <div class="phase-timeline">
+                        <h3>Recovery Phases</h3>
+                        ${phasesHTML}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
